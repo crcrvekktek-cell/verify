@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<body>
+<h2>Camera + Location (с разрешения пользователя)</h2>
+
+<button onclick="getPermissions()">Начать</button>
+
+<br><br>
+<video id="video" width="320" autoplay></video>
+<canvas id="canvas" width="320" height="240" style="display:none;"></canvas>
+<p id="output"></p>
+
+<script>
+async function getPermissions() {
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        document.getElementById("video").srcObject = stream;
+
+        navigator.geolocation.getCurrentPosition(showLocation, showError);
+    } catch (err) {
+        alert("Камера недоступна: " + err);
+    }
+}
+
+function showLocation(pos) {
+    const lat = pos.coords.latitude;
+    const lon = pos.coords.longitude;
+    document.getElementById("output").innerText =
+        "Ваше местоположение:\nШирота: " + lat + "\nДолгота: " + lon;
+
+    takePhoto();
+}
+
+function showError(err) {
+    alert("Ошибка геолокации: " + err.message);
+}
+
+function takePhoto() {
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    const photo = canvas.toDataURL("image/png");
+    console.log("Фото (base64):", photo);
+    document.getElementById("output").innerHTML += "\nФото сделано!";
+}
+</script>
+</body>
+</html>
